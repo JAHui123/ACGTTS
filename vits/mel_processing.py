@@ -64,9 +64,12 @@ def spectrogram_torch(y, n_fft, sampling_rate, hop_size, win_size, center=False)
     y = y.squeeze(1)
 
     spec = torch.stft(y, n_fft, hop_length=hop_size, win_length=win_size, window=hann_window[wnsize_dtype_device],
-                      center=center, pad_mode='reflect', normalized=False, onesided=True)
+                      center=center, pad_mode='reflect', normalized=False, onesided=True, return_complex=True)
 
-    spec = torch.sqrt(spec.pow(2).sum(-1) + 1e-6)
+    # return_complex=True yields a complex tensor of shape (..., F, T);
+    # take |z|^2 = real^2 + imag^2 (equivalent to the legacy .pow(2).sum(-1)
+    # over the old (..., 2, F, T) real layout).
+    spec = torch.sqrt(spec.abs().pow(2) + 1e-6)
     return spec
 
 
@@ -102,9 +105,10 @@ def mel_spectrogram_torch(y, n_fft, num_mels, sampling_rate, hop_size, win_size,
     y = y.squeeze(1)
 
     spec = torch.stft(y, n_fft, hop_length=hop_size, win_length=win_size, window=hann_window[wnsize_dtype_device],
-                      center=center, pad_mode='reflect', normalized=False, onesided=True)
+                      center=center, pad_mode='reflect', normalized=False, onesided=True, return_complex=True)
 
-    spec = torch.sqrt(spec.pow(2).sum(-1) + 1e-6)
+    # See spectrogram_torch: complex |z|^2 replaces the legacy real-pair .pow(2).sum(-1).
+    spec = torch.sqrt(spec.abs().pow(2) + 1e-6)
 
     spec = torch.matmul(mel_basis[fmax_dtype_device], spec)
     spec = spectral_normalize_torch(spec)

@@ -1,0 +1,6 @@
+# Extra dependencies for server.py (the FastAPI HTTP service).
+# The base VITS stack (torch / pykakasi / librosa / scipy / numpy) is already
+# declared in requirements.txt and must be installed first.
+fastapi>=0.100
+uvicorn[standard]>=0.20
+pydantic>=2.0
